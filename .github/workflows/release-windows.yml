@@ -1,0 +1,80 @@
+name: Release Windows EXE
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.2.0)'
+        required: true
+        default: 'v1.2.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Download Godot 4.7.2 .NET & Export Templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $godotUrl = "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_mono_win64.zip"
+          $tplUrl = "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_mono_export_templates.tpz"
+
+          curl.exe -fL --retry 3 -o godot.zip $godotUrl
+          Expand-Archive -Path godot.zip -DestinationPath godot_bin -Force
+
+          $tplDir = Join-Path $env:APPDATA "Godot\export_templates\4.7.2.stable.mono"
+          New-Item -ItemType Directory -Force -Path $tplDir | Out-Null
+          curl.exe -fL --retry 3 -o templates.tpz $tplUrl
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path templates.tpz))
+          foreach ($entry in $zip.Entries) {
+            if ($entry.FullName -like "templates/windows*x86_64*.exe" -or $entry.FullName -eq "templates/version.txt") {
+              $dst = Join-Path $tplDir (Split-Path $entry.FullName -Leaf)
+              [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $dst, $true)
+            }
+          }
+          $zip.Dispose()
+
+      - name: Import Resources & Export Windows EXE
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $godotExe = (Get-ChildItem -Path godot_bin -Recurse -Filter "Godot_*_console.exe" | Select-Object -First 1).FullName
+          Write-Host "Using Godot:" $godotExe
+          New-Item -ItemType Directory -Force -Path "build" | Out-Null
+          & $godotExe --headless --editor --quit
+          & $godotExe --headless --export-release "Windows Desktop" "build/SakuraCompanion.exe"
+          if (-not (Test-Path "build/SakuraCompanion.exe")) {
+            throw "Export failed: build/SakuraCompanion.exe not found!"
+          }
+          $tag = if ("${{ github.event.inputs.tag }}" -ne "") { "${{ github.event.inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $zipName = "SakuraCompanion-$tag-win64.zip"
+          Compress-Archive -Path "build/*" -DestinationPath $zipName -Force
+          echo "ZIP_NAME=$zipName" >> $env:GITHUB_ENV
+          echo "RELEASE_TAG=$tag" >> $env:GITHUB_ENV
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "Sakura Companion ${{ env.RELEASE_TAG }} (Windows 免安装版)"
+          body: |
+            🌸 **小樱桌宠（Sakura Companion）${{ env.RELEASE_TAG }} Windows 64位免安装发行版**
+
+            - 下载解压后双击 `SakuraCompanion.exe` 即可直接运行（需系统已安装 .NET 8 运行时）
+            - 包含：像素小樱养成投喂与 3 套衣橱换装、多帧丝滑动画、苹果备忘录风格划线手账、番茄钟与桌面时间统计、本地 Ollama / 云端 AI 头顶气泡对话、中文语音朗读 (TTS)、陪读白噪音 (雨声/海浪/暖炉)、魔法文件夹整理助手 (支持一键撤销)
+          files: ${{ env.ZIP_NAME }}
