@@ -1,0 +1,36 @@
+# Godot 4+ build & cache
+.godot/
+.mono/
+/android/
+build/
+.bin/
+
+# .NET / NuGet local caches & packages
+.nuget/
+.nuget-packages/
+NuGet/
+*.nupkg
+*.csproj.old*
+bin/
+obj/
+
+# Local user launcher & personal workspace artifacts
+启动小樱桌宠.bat
+.workbuddy/
+.vscode/
+.idea/
+scratch/
+yi_film/
+_legacy_desksaw/
+桌宠小樱_抠图完成.png
+桌宠小樱_抠图完成.png.import
+角色抠图_透明背景.png
+角色抠图_透明背景.png.import
+
+# Python / temp / secrets
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.local.json

@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://nbfrphs14wxt"]
+
+[ext_resource type="Script" uid="uid://orrub0xjboc0" path="res://Scripts/impo/main.gd" id="1_kw42e"]
+[ext_resource type="PackedScene" path="res://scenes/sakura_pet.tscn" id="6_sakura"]
+
+[node name="newmain" type="Node2D" unique_id=827416073]
+script = ExtResource("1_kw42e")
+
+[node name="CanvasLayer2" type="CanvasLayer" parent="." unique_id=1718764187]
+
+[node name="SakuraPet" parent="." instance=ExtResource("6_sakura")]

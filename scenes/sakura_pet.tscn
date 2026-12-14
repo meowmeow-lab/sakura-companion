@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://c7i177g188sse"]
+
+[ext_resource type="Script" uid="uid://byniqsiugtfn2" path="res://Scripts/sakura_pet_v2.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/concepts/actions/idle.png" id="2_body"]
+[ext_resource type="Script" uid="uid://dd13mrqwaey3e" path="res://Scripts/sakura_effects.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/concepts/layers/wings-transparent.png" id="5_wings"]
+[ext_resource type="Texture2D" path="res://assets/concepts/layers/staff_effects-transparent.png" id="6_staff"]
+
+[node name="SakuraPet" type="Node2D" unique_id=535294566 node_paths=PackedStringArray("visual_root", "body", "wings", "staff_effects")]
+script = ExtResource("1")
+visual_root = NodePath("VisualRoot")
+body = NodePath("VisualRoot/Body")
+wings = NodePath("VisualRoot/Wings")
+staff_effects = NodePath("VisualRoot/StaffEffects")
+
+[node name="Effects" type="Node2D" parent="." unique_id=373744149]
+z_index = -1
+script = ExtResource("3")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+scale = Vector2(0.3, 0.3)
+
+[node name="Wings" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+z_index = -2
+texture = ExtResource("5_wings")
+
+[node name="Body" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+z_index = 0
+texture = ExtResource("2_body")
+
+[node name="StaffEffects" type="Sprite2D" parent="VisualRoot" unique_id=1510966474]
+texture_filter = 1
+z_index = 2
+texture = ExtResource("6_staff")

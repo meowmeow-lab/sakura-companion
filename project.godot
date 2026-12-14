@@ -1,0 +1,86 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Sakura Companion"
+config/version="1.0.0"
+run/main_scene="uid://cqg8h324jtya"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="SakuraCompanion"
+config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
+run/low_processor_mode=true
+boot_splash/bg_color=Color(0, 0, 0, 0)
+boot_splash/show_image=false
+config/icon="res://assets/concepts/actions/idle.png"
+config/windows_native_icon="res://assets/textures/ui/sakura_app.ico"
+
+[audio]
+
+buses/default_bus_layout="uid://q8b4l6lsyv7h"
+
+[autoload]
+
+TransparentWindow="*res://Scripts/preload/TransparentWindow.cs"
+InputRegionManager="*res://Scripts/preload/input_region_manager.gd"
+SakuraSettings="*res://Scripts/preload/sakura_settings.gd"
+SakuraAudio="*res://Scripts/preload/sakura_audio.gd"
+SakuraState="*res://Scripts/preload/sakura_state.gd"
+DialogueBank="*res://Scripts/preload/dialogue_bank.gd"
+OllamaMemory="*res://Scripts/preload/ollama_memory.gd"
+ProductivityStore="*res://Scripts/preload/productivity_store.gd"
+CareReminder="*res://Scripts/preload/care_reminder.gd"
+DesktopOrganizer="*res://Scripts/preload/desktop_organizer.gd"
+SystemTray="*res://Scripts/preload/system_tray.gd"
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+
+[display]
+
+window/size/borderless=true
+window/size/always_on_top=true
+window/size/transparent=true
+window/size/minimize_disabled=true
+window/energy_saving/keep_screen_on=false
+window/subwindows/embed_subwindows=false
+window/per_pixel_transparency/allowed=true
+display_server/driver.linuxbsd="x11"
+
+[dotnet]
+
+project/assembly_name="StartingOver"
+
+[editor]
+
+export/convert_text_resources_to_binary=false
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
+
+[gui]
+
+theme/custom_font="uid://3iqts0pa6rby"
+
+[physics]
+
+2d/run_on_separate_thread=true
+2d/physics_engine="Rapier2D"
+3d/physics_engine="Jolt Physics"
+2d/time_before_sleep=0.31
+2d/solver/solver_iterations=10
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+gl_compatibility/driver.windows="opengl3_angle"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.3019608, 0.3019608, 0.3019608, 0)
