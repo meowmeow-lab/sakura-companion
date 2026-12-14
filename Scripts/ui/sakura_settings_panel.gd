@@ -21,6 +21,7 @@ var _chk_wheel_zoom: CheckBox
 var _chk_walk: CheckBox
 var _chk_mute: CheckBox
 var _chk_bubble_snd: CheckBox
+var _chk_tts: CheckBox
 
 var _sfx_slider: HSlider
 var _sfx_val_lbl: Label
@@ -297,6 +298,23 @@ func _build_ui() -> void:
 		SakuraSettings.set_value("audio", "bubble_sound_enabled", v)
 	)
 
+	var tts_row := HBoxContainer.new()
+	tts_row.add_theme_constant_override("separation", 8)
+	sec_audio.add_child(tts_row)
+	_chk_tts = _make_checkbox(tts_row, "开启小樱中文语音朗读（Windows 原生 TTS）", func(v: bool):
+		SakuraSettings.set_value("audio", "tts_enabled", v)
+		if not v:
+			SakuraAudio.stop_tts()
+	)
+	_chk_tts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var test_tts_btn := Button.new()
+	test_tts_btn.text = "试听语音 🔊"
+	_style_button(test_tts_btn, Color("fce0ef"), Color("9b3d6d"))
+	test_tts_btn.pressed.connect(func():
+		SakuraAudio.speak_bubble("喵喵你好呀，我是小樱，今天也会一直陪着你哦！", true)
+	)
+	tts_row.add_child(test_tts_btn)
+
 	# ── 4. 健康关怀提醒 ──
 	var sec_care := _make_section_card(content, "✦  健康与作息关怀")
 	_chk_water_care = _make_checkbox(sec_care, "开启久坐与喝水提醒（连续使用电脑满设定时长后轻声提醒）", func(v: bool):
@@ -426,6 +444,8 @@ func _sync_from_settings() -> void:
 	_timer_slider.value = clampf(float(SakuraSettings.get_value("audio", "timer_volume", 0.85)), 0.0, 1.0)
 	_timer_val_lbl.text = "%d%%" % int(round(_timer_slider.value * 100.0))
 	_chk_bubble_snd.button_pressed = bool(SakuraSettings.get_value("audio", "bubble_sound_enabled", false))
+	if _chk_tts:
+		_chk_tts.button_pressed = bool(SakuraSettings.get_value("audio", "tts_enabled", false))
 
 	if _chk_water_care:
 		_chk_water_care.button_pressed = bool(SakuraSettings.get_value("care", "water_reminder_enabled", false))

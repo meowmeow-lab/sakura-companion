@@ -569,6 +569,7 @@ func show_bubble(message: String) -> void:
 	bubble.visible = true
 	bubble.modulate.a = 1.0
 	SakuraAudio.play_bubble_tick()
+	SakuraAudio.speak_bubble(message)
 	var tween := create_tween()
 	tween.tween_interval(clampf(4.0 + message.length() * 0.045, 4.0, 11.0))
 	tween.tween_property(bubble, "modulate:a", 0.0, 0.35)

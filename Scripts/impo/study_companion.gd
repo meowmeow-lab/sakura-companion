@@ -157,6 +157,7 @@ var time_label: Label
 var run_button: Button
 var duration_row: HBoxContainer
 var preset_buttons: Dictionary = {}
+var ambience_buttons: Dictionary = {}
 var focus_target_label: Label
 var complete_focus_btn: Button
 var custom_tag_input: LineEdit
@@ -574,6 +575,24 @@ func _build_panel() -> void:
 	plus_btn.pressed.connect(func(): _step_custom_focus_minutes(5))
 	duration_row.add_child(plus_btn)
 
+	# 陪读专注白噪音氛围切换条（v1.2）
+	var amb_row := HBoxContainer.new()
+	amb_row.add_theme_constant_override("separation", 4)
+	timer_vbox.add_child(amb_row)
+	var amb_hint := _make_label("氛围:", 12, HORIZONTAL_ALIGNMENT_LEFT)
+	amb_hint.add_theme_color_override("font_color", Color("9c5b7e"))
+	amb_row.add_child(amb_hint)
+	for apair in [["off", "静音"], ["rain", "🌧雨声"], ["waves", "🌊海浪"], ["fireplace", "🔥暖炉"]]:
+		var aid := str(apair[0])
+		var abtn := _make_button(str(apair[1]), Vector2(58, 24), 11)
+		abtn.pressed.connect(func():
+			SakuraAudio.play_sfx("click")
+			SakuraAudio.set_ambience(aid)
+			_refresh_ambience_buttons()
+		)
+		amb_row.add_child(abtn)
+		ambience_buttons[aid] = abtn
+
 	# 当前专注任务标签行
 	var focus_tag_row := HBoxContainer.new()
 	focus_tag_row.add_theme_constant_override("separation", 6)
@@ -778,6 +797,17 @@ func _refresh_duration_controls() -> void:
 		var btn: Button = preset_buttons[f_min]
 		btn.disabled = locked
 		if f_min == cur_focus:
+			_set_btn_colors(btn, Color("ed78ad"), Color("d64d8d"), Color.WHITE)
+		else:
+			_set_btn_colors(btn, Color("ffe2ef"), PINK_BORDER, TEXT_COLOR)
+	_refresh_ambience_buttons()
+
+
+func _refresh_ambience_buttons() -> void:
+	var cur := SakuraAudio.current_ambience
+	for aid: String in ambience_buttons.keys():
+		var btn: Button = ambience_buttons[aid]
+		if aid == cur:
 			_set_btn_colors(btn, Color("ed78ad"), Color("d64d8d"), Color.WHITE)
 		else:
 			_set_btn_colors(btn, Color("ffe2ef"), PINK_BORDER, TEXT_COLOR)
