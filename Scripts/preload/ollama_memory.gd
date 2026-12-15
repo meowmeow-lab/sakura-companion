@@ -53,6 +53,8 @@ func _ready() -> void:
 	_ensure_identity()
 	_ensure_persona_identity()
 	_save_memory()
+	if DisplayServer.get_name() != "headless" and get_provider() == "ollama":
+		call_deferred("fetch_ollama_models")
 
 
 func _sync_from_settings() -> void:
@@ -247,7 +249,23 @@ func fetch_ollama_models() -> void:
 				found.append(str(m["name"]))
 	if not found.is_empty():
 		cached_ollama_models = found
+		# 若当前配置的模型未在本机安装（例如默认的 llama3.2），自动切换为本机已安装的最佳对话模型
+		if not (model in found):
+			var picked := _pick_best_local_model(found)
+			if picked != "":
+				model = picked
+				SakuraSettings.set_value("ai", "ollama_model", model)
+				_save_memory()
+				memory_updated.emit()
 	ollama_models_fetched.emit(found)
+
+
+func _pick_best_local_model(installed: Array[String]) -> String:
+	for pref in ["qwen2.5:7b", "qwen2.5:3b", "qwen2:7b", "qwen3:8b", "llama3.2", "deepseek"]:
+		for m in installed:
+			if m.to_lower().begins_with(pref):
+				return m
+	return installed[0] if not installed.is_empty() else ""
 
 
 ## 一键测试当前选中的 AI 连接可用性
